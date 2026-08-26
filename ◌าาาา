@@ -1,0 +1,264 @@
+-- ==========================================
+-- ZXC SCRIPT - PRO GUI MENU (DELTA READY)
+-- ==========================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+-- ป้องกันรันซ้ำซ้อน
+if game.CoreGui:FindFirstChild("ZXC_Pro_GUI") then
+	game.CoreGui.ZXC_Pro_GUI:Destroy()
+end
+
+-- สร้าง ScreenGui หลัก
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ZXC_Pro_GUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- ปุ่มเปิด/ปิดเมนูที่ลอยอยู่บนจอ (Toggle Button)
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 75, 0, 35)
+ToggleBtn.Position = UDim2.new(0.05, 0, 0.2, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ToggleBtn.BorderColor3 = Color3.fromRGB(255, 0, 0)
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 14
+ToggleBtn.Font = Enum.Font.SourceSansBold
+ToggleBtn.Text = "ZXC MENU"
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+ToggleBtn.Parent = ScreenGui
+
+-- สร้าง Frame หน้าต่างหลัก
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 260, 0, 370)
+MainFrame.Position = UDim2.new(0.15, 0, 0.2, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(255, 0, 0)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+-- กดปุ่ม ZXC เพื่อซ่อน/แสดง หน้าต่างหลัก
+ToggleBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- หัวข้อเมนู + ปุ่มปิด (X)
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "  ZXC - Ultimate Panel"
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 40, 0, 40)
+CloseBtn.Position = UDim2.new(1, -40, 0, 0)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 16
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Text = "X"
+CloseBtn.Parent = MainFrame
+
+CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+-- ฟังก์ชันดึงค่า Humanoid และ RootPart
+local function getChar()
+	if player.Character and player.Character:FindFirstChild("Humanoid") and player.Character:FindFirstChild("HumanoidRootPart") then
+		return player.Character.Humanoid, player.Character.HumanoidRootPart
+	end
+	return nil, nil
+end
+
+-- ================= 1. ระบบวิ่งเร็ว (Speed) =================
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(1, -20, 0, 20)
+speedLabel.Position = UDim2.new(0, 10, 0, 50)
+speedLabel.BackgroundTransparency = 1
+speedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedLabel.TextSize = 13
+speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.Text = "ปรับความเร็ววิ่ง (WalkSpeed):"
+speedLabel.Parent = MainFrame
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -20, 0, 30)
+speedBox.Position = UDim2.new(0, 10, 0, 72)
+speedBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.TextSize = 15
+speedBox.Text = "50"
+speedBox.Parent = MainFrame
+
+speedBox.FocusLost:Connect(function()
+	local hum, _ = getChar()
+	local num = tonumber(speedBox.Text)
+	if hum and num then
+		hum.WalkSpeed = num
+	end
+end)
+
+RunService.Heartbeat:Connect(function()
+	local hum, _ = getChar()
+	local num = tonumber(speedBox.Text)
+	if hum and num and hum.WalkSpeed ~= num and hum.WalkSpeed > 16 then
+		hum.WalkSpeed = num
+	end
+end)
+
+-- ================= 2. ระบบกระโดดสูง (JumpPower) =================
+local jumpLabel = Instance.new("TextLabel")
+jumpLabel.Size = UDim2.new(1, -20, 0, 20)
+jumpLabel.Position = UDim2.new(0, 10, 0, 110)
+jumpLabel.BackgroundTransparency = 1
+jumpLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+jumpLabel.TextSize = 13
+jumpLabel.TextXAlignment = Enum.TextXAlignment.Left
+jumpLabel.Text = "ปรับความสูงกระโดด (JumpPower):"
+jumpLabel.Parent = MainFrame
+
+local jumpBox = Instance.new("TextBox")
+jumpBox.Size = UDim2.new(1, -20, 0, 30)
+jumpBox.Position = UDim2.new(0, 10, 0, 132)
+jumpBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+jumpBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+jumpBox.TextSize = 15
+jumpBox.Text = "100"
+jumpBox.Parent = MainFrame
+
+jumpBox.FocusLost:Connect(function()
+	local hum, _ = getChar()
+	local num = tonumber(jumpBox.Text)
+	if hum and num then
+		hum.UseJumpPower = true
+		hum.JumpPower = num
+	end
+end)
+
+-- ================= 3. ระบบบิน (Fly + Speed Fly) =================
+local flyLabel = Instance.new("TextLabel")
+flyLabel.Size = UDim2.new(1, -20, 0, 20)
+flyLabel.Position = UDim2.new(0, 10, 0, 170)
+flyLabel.BackgroundTransparency = 1
+flyLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyLabel.TextSize = 13
+flyLabel.TextXAlignment = Enum.TextXAlignment.Left
+flyLabel.Text = "ความเร็วในการบิน (Fly Speed):"
+flyLabel.Parent = MainFrame
+
+local flySpeedBox = Instance.new("TextBox")
+flySpeedBox.Size = UDim2.new(1, -20, 0, 30)
+flySpeedBox.Position = UDim2.new(0, 10, 0, 192)
+flySpeedBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+flySpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+flySpeedBox.TextSize = 15
+flySpeedBox.Text = "50"
+flySpeedBox.Parent = MainFrame
+
+local flyBtn = Instance.new("TextButton")
+flyBtn.Size = UDim2.new(1, -20, 0, 40)
+flyBtn.Position = UDim2.new(0, 10, 0, 230)
+flyBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+flyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyBtn.TextSize = 15
+flyBtn.Font = Enum.Font.SourceSansBold
+flyBtn.Text = "เปิด/ปิด การบิน (Fly: OFF)"
+flyBtn.Parent = MainFrame
+
+local flying = false
+local bv, bg
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	local hum, root = getChar()
+	
+	if flying then
+		flyBtn.Text = "เปิด/ปิด การบิน (Fly: ON)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+		
+		if root then
+			bv = Instance.new("BodyVelocity")
+			bv.Name = "ZXC_FlyVel"
+			bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+			bv.Velocity = Vector3.new(0, 0, 0)
+			bv.Parent = root
+			
+			bg = Instance.new("BodyGyro")
+			bg.Name = "ZXC_FlyGyro"
+			bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+			bg.CFrame = root.CFrame
+			bg.Parent = root
+			
+			task.spawn(function()
+				while flying and root.Parent do
+					task.wait()
+					local cam = workspace.CurrentCamera
+					local fSpeed = tonumber(flySpeedBox.Text) or 50
+					local moveDir = Vector3.new(0, 0, 0)
+					
+					if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.CFrame.LookVector end
+					if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.CFrame.LookVector end
+					if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.CFrame.RightVector end
+					if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + cam.CFrame.RightVector end
+					
+					-- เพิ่มระบบบินขึ้น/ลงด้วย Spacebar หรือปุ่มเสริม
+					if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
+					if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then moveDir = moveDir - Vector3.new(0, 1, 0) end
+					
+					bv.Velocity = moveDir * fSpeed
+					bg.CFrame = cam.CFrame
+					if hum then hum.PlatformStand = true end
+				end
+			end)
+		end
+	else
+		flyBtn.Text = "เปิด/ปิด การบิน (Fly: OFF)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+		if bv then bv:Destroy() end
+		if bg then bg:Destroy() end
+		if hum then hum.PlatformStand = false end
+	end
+end)
+
+-- ================= 4. ปุ่มรีเซ็ตค่าทั้งหมด =================
+local resetBtn = Instance.new("TextButton")
+resetBtn.Size = UDim2.new(1, -20, 0, 35)
+resetBtn.Position = UDim2.new(0, 10, 0, 280)
+resetBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+resetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+resetBtn.TextSize = 14
+resetBtn.Font = Enum.Font.SourceSansBold
+resetBtn.Text = "รีเซ็ตค่าทั้งหมด (Reset)"
+resetBtn.Parent = MainFrame
+
+resetBtn.MouseButton1Click:Connect(function()
+	flying = false
+	flyBtn.Text = "เปิด/ปิด การบิน (Fly: OFF)"
+	flyBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+	
+	speedBox.Text = "16"
+	jumpBox.Text = "50"
+	flySpeedBox.Text = "50"
+	
+	local hum, root = getChar()
+	if hum then
+		hum.WalkSpeed = 16
+		hum.UseJumpPower = true
+		hum.JumpPower = 50
+		hum.PlatformStand = false
+	end
+	if bv then bv:Destroy() end
+	if bg then bg:Destroy() end
+end)
