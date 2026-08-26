@@ -1,0 +1,392 @@
+-- ==========================================
+-- BIGFRUIT HUB - FINAL TRUST EDITION (V4 ULTIMATE EGG STEALER)
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+if game.CoreGui:FindFirstChild("BigFruit_FinalTrust") then
+	game.CoreGui.BigFruit_FinalTrust:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BigFruit_FinalTrust"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- ปุ่มเปิด/ปิดเมนู
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 120, 0, 42)
+ToggleBtn.Position = UDim2.new(0.03, 0, 0.12, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+ToggleBtn.BorderColor3 = Color3.fromRGB(255, 200, 0)
+ToggleBtn.BorderSizePixel = 2
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 13
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Text = "🔥 BigFruit Hub"
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+ToggleBtn.Parent = ScreenGui
+
+-- หน้าต่างหลัก
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 460, 0, 360)
+MainFrame.Position = UDim2.new(0.08, 0, 0.18, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+MainFrame.BorderColor3 = Color3.fromRGB(255, 200, 0)
+MainFrame.BorderSizePixel = 1
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+ToggleBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- แถบหัวข้อ
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 32)
+TopBar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -40, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(255, 200, 0)
+Title.TextSize = 12
+Title.Font = Enum.Font.GothamBold
+Title.Text = "BigFruit Hub | Ultimate Egg Stealer & Teleport"
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 32, 0, 32)
+CloseBtn.Position = UDim2.new(1, -32, 0, 0)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.TextColor3 = Color3.fromRGB(255, 50, 50)
+CloseBtn.TextSize = 14
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.Parent = TopBar
+
+CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+-- Sidebar ด้านซ้าย
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 120, 1, -32)
+Sidebar.Position = UDim2.new(0, 0, 0, 32)
+Sidebar.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+
+local Container = Instance.new("Frame")
+Container.Size = UDim2.new(1, -120, 1, -32)
+Container.Position = UDim2.new(0, 120, 0, 32)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+local TabPlay = Instance.new("ScrollingFrame")
+TabPlay.Size = UDim2.new(1, 0, 1, 0)
+TabPlay.BackgroundTransparency = 1
+TabPlay.CanvasSize = UDim2.new(0, 0, 0, 440)
+TabPlay.ScrollBarThickness = 3
+TabPlay.Visible = true
+TabPlay.Parent = Container
+
+local TabMoney = Instance.new("ScrollingFrame")
+TabMoney.Size = UDim2.new(1, 0, 1, 0)
+TabMoney.BackgroundTransparency = 1
+TabMoney.CanvasSize = UDim2.new(0, 0, 0, 320)
+TabMoney.ScrollBarThickness = 3
+TabMoney.Visible = false
+TabMoney.Parent = Container
+
+local function makeTabBtn(name, posY, targetTab)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -10, 0, 32)
+	btn.Position = UDim2.new(0, 5, 0, posY)
+	btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	btn.TextColor3 = Color3.fromRGB(180, 180, 180)
+	btn.TextSize = 11
+	btn.Font = Enum.Font.GothamBold
+	btn.Text = name
+	btn.Parent = Sidebar
+	
+	btn.MouseButton1Click:Connect(function()
+		TabPlay.Visible = false
+		TabMoney.Visible = false
+		targetTab.Visible = true
+	end)
+	return btn
+end
+
+makeTabBtn("⚡ Player & Eggs", 8, TabPlay)
+makeTabBtn("💰 Shop & Money", 45, TabMoney)
+
+local function getChar()
+	if player.Character and player.Character:FindFirstChild("Humanoid") and player.Character:FindFirstChild("HumanoidRootPart") then
+		return player.Character.Humanoid, player.Character.HumanoidRootPart
+	end
+	return nil, nil
+end
+
+-- ================= [TAB 1: วิ่ง, บิน และระบบดูด/ใช้งานไข่] =================
+
+local l1 = Instance.new("TextLabel")
+l1.Size = UDim2.new(1, -15, 0, 20)
+l1.Position = UDim2.new(0, 8, 0, 10)
+l1.BackgroundTransparency = 1
+l1.TextColor3 = Color3.fromRGB(255, 200, 0)
+l1.TextSize = 11
+l1.Font = Enum.Font.GothamBold
+l1.Text = "=== ระบบความเร็ววิ่ง ==="
+l1.TextXAlignment = Enum.TextXAlignment.Left
+l1.Parent = TabPlay
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -15, 0, 30)
+speedBox.Position = UDim2.new(0, 8, 0, 35)
+speedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.TextSize = 12
+speedBox.Text = "100"
+speedBox.Parent = TabPlay
+
+RunService.Stepped:Connect(function()
+	local hum, root = getChar()
+	local s = tonumber(speedBox.Text)
+	if hum and s and root then
+		pcall(function()
+			hum.WalkSpeed = s
+			if hum.MoveDirection.Magnitude > 0 then
+				root.CFrame = root.CFrame + (hum.MoveDirection * (s / 50))
+			end
+		end)
+	end
+end)
+
+local l2 = Instance.new("TextLabel")
+l2.Size = UDim2.new(1, -15, 0, 20)
+l2.Position = UDim2.new(0, 8, 0, 80)
+l2.BackgroundTransparency = 1
+l2.TextColor3 = Color3.fromRGB(255, 200, 0)
+l2.TextSize = 11
+l2.Font = Enum.Font.GothamBold
+l2.Text = "=== ระบบบินทะลุกำแพง ==="
+l2.TextXAlignment = Enum.TextXAlignment.Left
+l2.Parent = TabPlay
+
+local flySpeedBox = Instance.new("TextBox")
+flySpeedBox.Size = UDim2.new(1, -15, 0, 30)
+flySpeedBox.Position = UDim2.new(0, 8, 0, 105)
+flySpeedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+flySpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+flySpeedBox.TextSize = 12
+flySpeedBox.Text = "60"
+flySpeedBox.Parent = TabPlay
+
+local flyBtn = Instance.new("TextButton")
+flyBtn.Size = UDim2.new(1, -15, 0, 35)
+flyBtn.Position = UDim2.new(0, 8, 0, 142)
+flyBtn.BackgroundColor3 = Color3.fromRGB(160, 40, 40)
+flyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyBtn.TextSize = 12
+flyBtn.Font = Enum.Font.GothamBold
+flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+flyBtn.Parent = TabPlay
+
+local flying = false
+local flyConn, noclipConn
+local bv, bg
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	local hum, root = getChar()
+	
+	if flying then
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: ON)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(40, 140, 40)
+		
+		if root then
+			if bv then bv:Destroy() end
+			if bg then bg:Destroy() end
+			bv = Instance.new("BodyVelocity", root)
+			bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+			bv.Velocity = Vector3.new(0,0,0)
+			
+			bg = Instance.new("BodyGyro", root)
+			bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+			bg.CFrame = root.CFrame
+		end
+		
+		if noclipConn then noclipConn:Disconnect() end
+		noclipConn = RunService.Stepped:Connect(function()
+			if player.Character then
+				for _, p in pairs(player.Character:GetDescendants()) do
+					if p:IsA("BasePart") then p.CanCollide = false end
+				end
+			end
+		end)
+		
+		if flyConn then flyConn:Disconnect() end
+		flyConn = RunService.RenderStepped:Connect(function()
+			local h, r = getChar()
+			if not flying or not r or not bv or not bg then return end
+			h.PlatformStand = true
+			local cam = workspace.CurrentCamera
+			local fSpeed = tonumber(flySpeedBox.Text) or 60
+			local move = h.MoveDirection
+			
+			if move.Magnitude > 0 then
+				bv.Velocity = cam.CFrame:VectorToWorldSpace(Vector3.new(move.X, 0, move.Z)) * fSpeed
+			else
+				bv.Velocity = Vector3.new(0, 0, 0)
+			end
+			bg.CFrame = cam.CFrame
+		end)
+	else
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(160, 40, 40)
+		if flyConn then flyConn:Disconnect() end
+		if noclipConn then noclipConn:Disconnect() end
+		if bv then bv:Destroy() end
+		if bg then bg:Destroy() end
+		local h, _ = getChar()
+		if h then h.PlatformStand = false end
+	end
+end)
+
+-- [ฟังก์ชันเด็ด] ระบบดึงไข่มาหาตัว & กดใช้งานไข่ทันที
+local l3 = Instance.new("TextLabel")
+l3.Size = UDim2.new(1, -15, 0, 20)
+l3.Position = UDim2.new(0, 8, 0, 185)
+l3.BackgroundTransparency = 1
+l3.TextColor3 = Color3.fromRGB(255, 200, 0)
+l3.TextSize = 11
+l3.Font = Enum.Font.GothamBold
+l3.Text = "=== ระบบดูดไข่ / ขโมยไข่อัตโนมัติ ==="
+l3.TextXAlignment = Enum.TextXAlignment.Left
+l3.Parent = TabPlay
+
+local pullEggBtn = Instance.new("TextButton")
+pullEggBtn.Size = UDim2.new(1, -15, 0, 35)
+pullEggBtn.Position = UDim2.new(0, 8, 0, 210)
+pullEggBtn.BackgroundColor3 = Color3.fromRGB(180, 100, 0)
+pullEggBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+pullEggBtn.TextSize = 12
+pullEggBtn.Font = Enum.Font.GothamBold
+pullEggBtn.Text = "🧲 ดึงไข่ทั้งหมดในแมปมาหาตัวทันที"
+pullEggBtn.Parent = TabPlay
+
+local useEggBtn = Instance.new("TextButton")
+useEggBtn.Size = UDim2.new(1, -15, 0, 35)
+useEggBtn.Position = UDim2.new(0, 8, 0, 250)
+useEggBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 180)
+useEggBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+useEggBtn.TextSize = 12
+useEggBtn.Font = Enum.Font.GothamBold
+useEggBtn.Text = "⚡ กดใช้งาน/ฟักไข่ทั้งหมดทันที"
+useEggBtn.Parent = TabPlay
+
+local eggStatus = Instance.new("TextLabel")
+eggStatus.Size = UDim2.new(1, -15, 0, 25)
+eggStatus.Position = UDim2.new(0, 8, 0, 290)
+eggStatus.BackgroundTransparency = 1
+eggStatus.TextColor3 = Color3.fromRGB(100, 255, 100)
+eggStatus.TextSize = 11
+eggStatus.Font = Enum.Font.Gotham
+eggStatus.Text = "สถานะ: พร้อมใช้งานระบบดึงไข่"
+eggStatus.TextXAlignment = Enum.TextXAlignment.Left
+eggStatus.Parent = TabPlay
+
+-- ปุ่มดึงไข่มาหาพิกัดตัวละคร
+pullEggBtn.MouseButton1Click:Connect(function()
+	pcall(function()
+		local _, root = getChar()
+		if root then
+			local count = 0
+			for _, obj in pairs(workspace:GetDescendants()) do
+				if obj.Name:lower().match("egg") then
+					local targetPart = obj:IsA("Model") and obj.PrimaryPart or obj
+					if targetPart and targetPart:IsA("BasePart") then
+						targetPart.CFrame = root.CFrame + Vector3.new(0, 2, 0)
+						count = count + 1
+					end
+				end
+			end
+			eggStatus.Text = "สำเร็จ! ดึงไข่มาหาตัวแล้ว " .. tostring(count) .. " ใบ"
+		end
+	end)
+end)
+
+-- ปุ่มจำลองการกดใช้งาน/เปิดไข่
+useEggBtn.MouseButton1Click:Connect(function()
+	pcall(function()
+		for _, v in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
+			if v:IsA("RemoteEvent") and (v.Name:lower().match("egg") or v.Name:lower().match("hatch") or v.Name:lower().match("open")) then
+				v:FireServer()
+				v:FireServer("Hatch")
+				v:FireServer("Open")
+			end
+		end
+		eggStatus.Text = "สำเร็จ! ส่งคำสั่งใช้งาน/เปิดไข่ไปที่เซิร์ฟเวอร์แล้ว"
+	end)
+end)
+
+
+-- ================= [TAB 2: ระบบเงินและร้านค้า] =================
+
+local m1 = Instance.new("TextLabel")
+m1.Size = UDim2.new(1, -15, 0, 20)
+m1.Position = UDim2.new(0, 8, 0, 10)
+m1.BackgroundTransparency = 1
+m1.TextColor3 = Color3.fromRGB(255, 200, 0)
+m1.TextSize = 11
+m1.Font = Enum.Font.GothamBold
+m1.Text = "=== ระบบเพิ่มเงิน ==="
+m1.TextXAlignment = Enum.TextXAlignment.Left
+m1.Parent = TabMoney
+
+local moneyBox = Instance.new("TextBox")
+moneyBox.Size = UDim2.new(1, -15, 0, 30)
+moneyBox.Position = UDim2.new(0, 8, 0, 35)
+moneyBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+moneyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+moneyBox.TextSize = 12
+moneyBox.Text = "999999"
+moneyBox.Parent = TabMoney
+
+local addMoneyBtn = Instance.new("TextButton")
+addMoneyBtn.Size = UDim2.new(1, -15, 0, 35)
+addMoneyBtn.Position = UDim2.new(0, 8, 0, 75)
+addMoneyBtn.BackgroundColor3 = Color3.fromRGB(0, 130, 60)
+addMoneyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+addMoneyBtn.TextSize = 12
+addMoneyBtn.Font = Enum.Font.GothamBold
+addMoneyBtn.Text = "💰 กดเพิ่มเงินทันที"
+addMoneyBtn.Parent = TabMoney
+
+addMoneyBtn.MouseButton1Click:Connect(function()
+	local val = tonumber(moneyBox.Text) or 999999
+	pcall(function()
+		if player:FindFirstChild("leaderstats") then
+			for _, v in pairs(player.leaderstats:GetChildren()) do
+				if v:IsA("IntValue") or v:IsA("NumberValue") then
+					v.Value = v.Value + val
+				end
+			end
+		end
+		for _, ui in pairs(player.PlayerGui:GetDescendants()) do
+			if ui:IsA("TextLabel") and (ui.Text:match("%$") or ui.Text:match("Coins") or ui.Text:match("Money")) then
+				ui.Text = tostring(val)
+			end
+		end
+	end)
+end)
