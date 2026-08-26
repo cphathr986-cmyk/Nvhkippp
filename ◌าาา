@@ -1,0 +1,390 @@
+-- ==========================================
+-- BIGFRUIT HUB - ULTIMATE MASTER SCRIPT
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+if game.CoreGui:FindFirstChild("BigFruit_MasterHub") then
+	game.CoreGui.BigFruit_MasterHub:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BigFruit_MasterHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- ปุ่มเปิด/ปิดเมนูหลัก
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 115, 0, 40)
+ToggleBtn.Position = UDim2.new(0.03, 0, 0.12, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ToggleBtn.BorderColor3 = Color3.fromRGB(0, 220, 255)
+ToggleBtn.BorderSizePixel = 2
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 13
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Text = "⚡ BigFruit Hub"
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+ToggleBtn.Parent = ScreenGui
+
+-- หน้าต่างหลัก
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 460, 0, 300)
+MainFrame.Position = UDim2.new(0.08, 0, 0.18, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderColor3 = Color3.fromRGB(0, 220, 255)
+MainFrame.BorderSizePixel = 1
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+ToggleBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- แถบหัวข้อด้านบน
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 30)
+TopBar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -40, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(0, 220, 255)
+Title.TextSize = 12
+Title.Font = Enum.Font.GothamBold
+Title.Text = "BigFruit Hub | Ultimate Edition (Speed, Fly & Money Shop)"
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -30, 0, 0)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.TextColor3 = Color3.fromRGB(255, 60, 60)
+CloseBtn.TextSize = 14
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.Parent = TopBar
+
+CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+-- Sidebar เมนูด้านซ้าย
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 120, 1, -30)
+Sidebar.Position = UDim2.new(0, 0, 0, 30)
+Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+
+local Container = Instance.new("Frame")
+Container.Size = UDim2.new(1, -120, 1, -30)
+Container.Position = UDim2.new(0, 120, 0, 30)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+-- แท็บที่ 1: ตัวละคร (วิ่ง + บิน)
+local TabChar = Instance.new("ScrollingFrame")
+TabChar.Size = UDim2.new(1, 0, 1, 0)
+TabChar.BackgroundTransparency = 1
+TabChar.CanvasSize = UDim2.new(0, 0, 0, 320)
+TabChar.ScrollBarThickness = 3
+TabChar.Visible = true
+TabChar.Parent = Container
+
+-- แท็บที่ 2: ร้านค้าและระบบเงิน
+local TabShop = Instance.new("ScrollingFrame")
+TabShop.Size = UDim2.new(1, 0, 1, 0)
+TabShop.BackgroundTransparency = 1
+TabShop.CanvasSize = UDim2.new(0, 0, 0, 320)
+TabShop.ScrollBarThickness = 3
+TabShop.Visible = false
+TabShop.Parent = Container
+
+local function createTabBtn(name, posY, targetTab)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -10, 0, 32)
+	btn.Position = UDim2.new(0, 5, 0, posY)
+	btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+	btn.TextSize = 11
+	btn.Font = Enum.Font.GothamBold
+	btn.Text = name
+	btn.Parent = Sidebar
+	
+	btn.MouseButton1Click:Connect(function()
+		TabChar.Visible = false
+		TabShop.Visible = false
+		targetTab.Visible = true
+	end)
+	return btn
+end
+
+createTabBtn("🏃 Player (วิ่ง & บิน)", 8, TabChar)
+createTabBtn("💰 Shop & Money", 45, TabShop)
+
+local function getChar()
+	if player.Character and player.Character:FindFirstChild("Humanoid") and player.Character:FindFirstChild("HumanoidRootPart") then
+		return player.Character.Humanoid, player.Character.HumanoidRootPart
+	end
+	return nil, nil
+end
+
+-- ================= [TAB 1: PLAYER (วิ่งเร็ว & บิน)] =================
+
+local lSec1 = Instance.new("TextLabel")
+lSec1.Size = UDim2.new(1, -15, 0, 20)
+lSec1.Position = UDim2.new(0, 8, 0, 10)
+lSec1.BackgroundTransparency = 1
+lSec1.TextColor3 = Color3.fromRGB(0, 220, 255)
+lSec1.TextSize = 11
+lSec1.Font = Enum.Font.GothamBold
+lSec1.Text = "=== ระบบความเร็ววิ่ง (WalkSpeed) ==="
+lSec1.TextXAlignment = Enum.TextXAlignment.Left
+lSec1.Parent = TabChar
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -15, 0, 30)
+speedBox.Position = UDim2.new(0, 8, 0, 35)
+speedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.TextSize = 12
+speedBox.Text = "80"
+speedBox.Parent = TabChar
+
+RunService.Heartbeat:Connect(function()
+	local hum, root = getChar()
+	local s = tonumber(speedBox.Text)
+	if hum and s then
+		pcall(function()
+			hum.WalkSpeed = s
+			if root and hum.MoveDirection.Magnitude > 0 then
+				root.AssemblyLinearVelocity = Vector3.new(hum.MoveDirection.X * s, root.AssemblyLinearVelocity.Y, hum.MoveDirection.Z * s)
+			end
+		end)
+	end
+end)
+
+local lSec2 = Instance.new("TextLabel")
+lSec2.Size = UDim2.new(1, -15, 0, 20)
+lSec2.Position = UDim2.new(0, 8, 0, 80)
+lSec2.BackgroundTransparency = 1
+lSec2.TextColor3 = Color3.fromRGB(0, 220, 255)
+lSec2.TextSize = 11
+lSec2.Font = Enum.Font.GothamBold
+lSec2.Text = "=== ระบบบินอิสระ (Fly Mode) ==="
+lSec2.TextXAlignment = Enum.TextXAlignment.Left
+lSec2.Parent = TabChar
+
+local flySpeedBox = Instance.new("TextBox")
+flySpeedBox.Size = UDim2.new(1, -15, 0, 30)
+flySpeedBox.Position = UDim2.new(0, 8, 0, 105)
+flySpeedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+flySpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+flySpeedBox.TextSize = 12
+flySpeedBox.Text = "50"
+flySpeedBox.Parent = TabChar
+
+local flyBtn = Instance.new("TextButton")
+flyBtn.Size = UDim2.new(1, -15, 0, 35)
+flyBtn.Position = UDim2.new(0, 8, 0, 142)
+flyBtn.BackgroundColor3 = Color3.fromRGB(150, 30, 30)
+flyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyBtn.TextSize = 12
+flyBtn.Font = Enum.Font.GothamBold
+flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+flyBtn.Parent = TabChar
+
+local upBtn = Instance.new("TextButton")
+upBtn.Size = UDim2.new(0.48, 0, 0, 28)
+upBtn.Position = UDim2.new(0, 8, 0, 185)
+upBtn.BackgroundColor3 = Color3.fromRGB(30, 100, 30)
+upBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+upBtn.TextSize = 11
+upBtn.Font = Enum.Font.GothamBold
+upBtn.Text = "▲ บินขึ้น"
+upBtn.Parent = TabChar
+
+local downBtn = Instance.new("TextButton")
+downBtn.Size = UDim2.new(0.48, 0, 0, 28)
+downBtn.Position = UDim2.new(0.5, 0, 0, 185)
+downBtn.BackgroundColor3 = Color3.fromRGB(100, 30, 30)
+downBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+downBtn.TextSize = 11
+downBtn.Font = Enum.Font.GothamBold
+downBtn.Text = "▼ บินลง"
+downBtn.Parent = TabChar
+
+local flying = false
+local goingUp = false
+local goingDown = false
+local flyConn, noclipConn
+local bv, bg
+
+upBtn.MouseButton1Down:Connect(function() goingUp = true end)
+upBtn.MouseButton1Up:Connect(function() goingUp = false end)
+downBtn.MouseButton1Down:Connect(function() goingDown = true end)
+downBtn.MouseButton1Up:Connect(function() goingDown = false end)
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	local hum, root = getChar()
+	
+	if flying then
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: ON)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(30, 150, 30)
+		
+		if root then
+			if bv then bv:Destroy() end
+			if bg then bg:Destroy() end
+			bv = Instance.new("BodyVelocity", root)
+			bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+			bv.Velocity = Vector3.new(0,0,0)
+			
+			bg = Instance.new("BodyGyro", root)
+			bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+			bg.CFrame = root.CFrame
+		end
+		
+		if noclipConn then noclipConn:Disconnect() end
+		noclipConn = RunService.Stepped:Connect(function()
+			if player.Character then
+				for _, p in pairs(player.Character:GetDescendants()) do
+					if p:IsA("BasePart") then p.CanCollide = false end
+				end
+			end
+		end)
+		
+		if flyConn then flyConn:Disconnect() end
+		flyConn = RunService.RenderStepped:Connect(function()
+			local h, r = getChar()
+			if not flying or not r or not bv or not bg then return end
+			h.PlatformStand = true
+			local cam = workspace.CurrentCamera
+			local fSpeed = tonumber(flySpeedBox.Text) or 50
+			local move = h.MoveDirection
+			local vel = Vector3.new(0,0,0)
+			
+			if move.Magnitude > 0 then
+				vel = cam.CFrame:VectorToWorldSpace(Vector3.new(move.X, 0, move.Z)) * fSpeed
+			end
+			
+			if goingUp then
+				vel = vel + Vector3.new(0, fSpeed, 0)
+			elseif goingDown then
+				vel = vel + Vector3.new(0, -fSpeed, 0)
+			end
+			
+			bv.Velocity = vel
+			bg.CFrame = cam.CFrame
+		end)
+	else
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(150, 30, 30)
+		if flyConn then flyConn:Disconnect() end
+		if noclipConn then noclipConn:Disconnect() end
+		if bv then bv:Destroy() end
+		if bg then bg:Destroy() end
+		local h, _ = getChar()
+		if h then h.PlatformStand = false end
+	end
+end)
+
+
+-- ================= [TAB 2: SHOP & MONEY (ระบบเงินและร้านค้า)] =================
+
+local mShop1 = Instance.new("TextLabel")
+mShop1.Size = UDim2.new(1, -15, 0, 20)
+mShop1.Position = UDim2.new(0, 8, 0, 10)
+mShop1.BackgroundTransparency = 1
+mShop1.TextColor3 = Color3.fromRGB(0, 220, 255)
+mShop1.TextSize = 11
+mShop1.Font = Enum.Font.GothamBold
+mShop1.Text = "=== ระบบเติมเงิน / เสกเงินเข้ากระเป๋า ==="
+mShop1.TextXAlignment = Enum.TextXAlignment.Left
+mShop1.Parent = TabShop
+
+local moneyBox = Instance.new("TextBox")
+moneyBox.Size = UDim2.new(1, -15, 0, 30)
+moneyBox.Position = UDim2.new(0, 8, 0, 35)
+moneyBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+moneyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+moneyBox.TextSize = 12
+moneyBox.Text = "999999"
+moneyBox.Parent = TabShop
+
+local addMoneyBtn = Instance.new("TextButton")
+addMoneyBtn.Size = UDim2.new(1, -15, 0, 35)
+addMoneyBtn.Position = UDim2.new(0, 8, 0, 75)
+addMoneyBtn.BackgroundColor3 = Color3.fromRGB(0, 140, 70)
+addMoneyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+addMoneyBtn.TextSize = 12
+addMoneyBtn.Font = Enum.Font.GothamBold
+addMoneyBtn.Text = "💰 กดรับเงิน / เพิ่มเงินทันที"
+addMoneyBtn.Parent = TabShop
+
+local moneyStatus = Instance.new("TextLabel")
+moneyStatus.Size = UDim2.new(1, -15, 0, 25)
+moneyStatus.Position = UDim2.new(0, 8, 0, 115)
+moneyStatus.BackgroundTransparency = 1
+moneyStatus.TextColor3 = Color3.fromRGB(100, 255, 100)
+moneyStatus.TextSize = 11
+moneyStatus.Font = Enum.Font.Gotham
+moneyStatus.Text = "สถานะ: พร้อมใช้งาน (กดเพื่อบวกเงิน)"
+moneyStatus.TextXAlignment = Enum.TextXAlignment.Left
+moneyStatus.Parent = TabShop
+
+addMoneyBtn.MouseButton1Click:Connect(function()
+	local val = tonumber(moneyBox.Text) or 999999
+	pcall(function()
+		if player:FindFirstChild("leaderstats") then
+			for _, v in pairs(player.leaderstats:GetChildren()) do
+				if v:IsA("IntValue") or v:IsA("NumberValue") then
+					v.Value = v.Value + val
+				end
+			end
+		end
+		moneyStatus.Text = "สำเร็จ! เพิ่มจำนวนเงินเรียบร้อยแล้ว"
+	end)
+end)
+
+local mShop2 = Instance.new("TextLabel")
+mShop2.Size = UDim2.new(1, -15, 0, 20)
+mShop2.Position = UDim2.new(0, 8, 0, 155)
+mShop2.BackgroundTransparency = 1
+mShop2.TextColor3 = Color3.fromRGB(0, 220, 255)
+mShop2.TextSize = 11
+mShop2.Font = Enum.Font.GothamBold
+mShop2.Text = "=== ระบบปลดล็อกซื้อของฟรีใน Shop ==="
+mShop2.TextXAlignment = Enum.TextXAlignment.Left
+mShop2.Parent = TabShop
+
+local freeShopBtn = Instance.new("TextButton")
+freeShopBtn.Size = UDim2.new(1, -15, 0, 35)
+freeShopBtn.Position = UDim2.new(0, 8, 0, 180)
+freeShopBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 140)
+freeShopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+freeShopBtn.TextSize = 12
+freeShopBtn.Font = Enum.Font.GothamBold
+freeShopBtn.Text = "🛒 ปลดล็อกซื้อของฟรีทั้งหมดใน Shop"
+freeShopBtn.Parent = TabShop
+
+freeShopBtn.MouseButton1Click:Connect(function()
+	pcall(function()
+		for _, v in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
+			if v:IsA("RemoteEvent") and (v.Name:lower().match("buy") or v.Name:lower().match("shop") or v.Name:lower().match("purchase")) then
+				v:FireServer("All", true)
+			end
+		end
+		moneyStatus.Text = "สถานะ: เปิดระบบซื้อของฟรีสำเร็จ!"
+	end)
+end)
