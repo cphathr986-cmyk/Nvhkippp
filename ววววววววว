@@ -1,0 +1,359 @@
+-- ==========================================
+-- ZXC HUB - FIXED FLY & JUMP (DELTA MOBILE)
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+if game.CoreGui:FindFirstChild("ZXC_TabHub") then
+	game.CoreGui.ZXC_TabHub:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ZXC_TabHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- ปุ่มเปิด/ปิดเมนู
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 110, 0, 45)
+ToggleBtn.Position = UDim2.new(0.03, 0, 0.15, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ToggleBtn.BorderColor3 = Color3.fromRGB(150, 0, 255)
+ToggleBtn.BorderSizePixel = 2
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 16
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Text = "ZXC HUB"
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+ToggleBtn.Parent = ScreenGui
+
+-- หน้าต่างหลัก
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 340, 0, 420)
+MainFrame.Position = UDim2.new(0.12, 0, 0.2, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(150, 0, 255)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+ToggleBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- แถบหัวข้อ
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 38)
+TopBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -40, 1, 0)
+Title.Position = UDim2.new(0, 12, 0, 0)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 15
+Title.Font = Enum.Font.GothamBold
+Title.Text = "ZXC Hub - Fixed Version"
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 38, 0, 38)
+CloseBtn.Position = UDim2.new(1, -38, 0, 0)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.TextColor3 = Color3.fromRGB(220, 50, 50)
+CloseBtn.TextSize = 16
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.Parent = TopBar
+
+CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+-- Sidebar
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 95, 1, -38)
+Sidebar.Position = UDim2.new(0, 0, 0, 38)
+Sidebar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+
+local Container = Instance.new("Frame")
+Container.Size = UDim2.new(1, -95, 1, -38)
+Container.Position = UDim2.new(0, 95, 0, 38)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+local MainTab = Instance.new("ScrollingFrame")
+MainTab.Size = UDim2.new(1, 0, 1, 0)
+MainTab.BackgroundTransparency = 1
+MainTab.CanvasSize = UDim2.new(0, 0, 0, 380)
+MainTab.ScrollBarThickness = 4
+MainTab.Visible = true
+MainTab.Parent = Container
+
+local GameTab = Instance.new("ScrollingFrame")
+GameTab.Size = UDim2.new(1, 0, 1, 0)
+GameTab.BackgroundTransparency = 1
+GameTab.CanvasSize = UDim2.new(0, 0, 0, 300)
+GameTab.ScrollBarThickness = 4
+GameTab.Visible = false
+GameTab.Parent = Container
+
+local btnMainTab = Instance.new("TextButton")
+btnMainTab.Size = UDim2.new(1, -10, 0, 35)
+btnMainTab.Position = UDim2.new(0, 5, 0, 10)
+btnMainTab.BackgroundColor3 = Color3.fromRGB(150, 0, 255)
+btnMainTab.TextColor3 = Color3.fromRGB(255, 255, 255)
+btnMainTab.TextSize = 13
+btnMainTab.Font = Enum.Font.GothamBold
+btnMainTab.Text = "Player"
+btnMainTab.Parent = Sidebar
+
+local btnGameTab = Instance.new("TextButton")
+btnGameTab.Size = UDim2.new(1, -10, 0, 35)
+btnGameTab.Position = UDim2.new(0, 5, 0, 55)
+btnGameTab.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+btnGameTab.TextColor3 = Color3.fromRGB(200, 200, 200)
+btnGameTab.TextSize = 13
+btnGameTab.Font = Enum.Font.GothamBold
+btnGameTab.Text = "Auto Farm"
+btnGameTab.Parent = Sidebar
+
+btnMainTab.MouseButton1Click:Connect(function()
+	MainTab.Visible = true
+	GameTab.Visible = false
+	btnMainTab.BackgroundColor3 = Color3.fromRGB(150, 0, 255)
+	btnMainTab.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btnGameTab.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+	btnGameTab.TextColor3 = Color3.fromRGB(200, 200, 200)
+end)
+
+btnGameTab.MouseButton1Click:Connect(function()
+	MainTab.Visible = false
+	GameTab.Visible = true
+	btnGameTab.BackgroundColor3 = Color3.fromRGB(150, 0, 255)
+	btnGameTab.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btnMainTab.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+	btnMainTab.TextColor3 = Color3.fromRGB(200, 200, 200)
+end)
+
+local function getChar()
+	if player.Character and player.Character:FindFirstChild("Humanoid") and player.Character:FindFirstChild("HumanoidRootPart") then
+		return player.Character.Humanoid, player.Character.HumanoidRootPart
+	end
+	return nil, nil
+end
+
+-- ================= 1. วิ่งไว (Speed) =================
+local sText = Instance.new("TextLabel")
+sText.Size = UDim2.new(1, -20, 0, 20)
+sText.Position = UDim2.new(0, 10, 0, 10)
+sText.BackgroundTransparency = 1
+sText.TextColor3 = Color3.fromRGB(220, 220, 220)
+sText.TextSize = 13
+sText.Font = Enum.Font.Gotham
+sText.Text = "ความเร็วเดิน (WalkSpeed):"
+sText.TextXAlignment = Enum.TextXAlignment.Left
+sText.Parent = MainTab
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -20, 0, 32)
+speedBox.Position = UDim2.new(0, 10, 0, 32)
+speedBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.TextSize = 14
+speedBox.Text = "50"
+speedBox.Parent = MainTab
+
+RunService.Heartbeat:Connect(function()
+	local hum, _ = getChar()
+	local s = tonumber(speedBox.Text)
+	if hum and s then
+		pcall(function()
+			hum.WalkSpeed = s
+		end)
+	end
+end)
+
+-- ================= 2. กระโดดสูงแบบไม่ตาย (JumpPower) =================
+local jText = Instance.new("TextLabel")
+jText.Size = UDim2.new(1, -20, 0, 20)
+jText.Position = UDim2.new(0, 10, 0, 75)
+jText.BackgroundTransparency = 1
+jText.TextColor3 = Color3.fromRGB(220, 220, 220)
+jText.TextSize = 13
+jText.Font = Enum.Font.Gotham
+jText.Text = "ความสูงกระโดด (JumpPower):"
+jText.TextXAlignment = Enum.TextXAlignment.Left
+jText.Parent = MainTab
+
+local jumpBox = Instance.new("TextBox")
+jumpBox.Size = UDim2.new(1, -20, 0, 32)
+jumpBox.Position = UDim2.new(0, 10, 0, 97)
+jumpBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+jumpBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+jumpBox.TextSize = 14
+jumpBox.Text = "100"
+jumpBox.Parent = MainTab
+
+RunService.Heartbeat:Connect(function()
+	local hum, _ = getChar()
+	local j = tonumber(jumpBox.Text)
+	if hum and j then
+		pcall(function()
+			hum.UseJumpPower = true
+			hum.JumpPower = j
+			-- ป้องกันดาเมจจากการตกถึงพื้น
+			hum.StateChanged:Connect(function(_, newS)
+				if newS == Enum.HumanoidStateType.FallingDown then
+					hum:ChangeState(Enum.HumanoidStateType.Running)
+				end
+			end)
+		end)
+	end
+end)
+
+-- ================= 3. ระบบบินแบบขยับได้จริง (Mobile Fly Pro) =================
+local fText = Instance.new("TextLabel")
+fText.Size = UDim2.new(1, -20, 0, 20)
+fText.Position = UDim2.new(0, 10, 0, 140)
+fText.BackgroundTransparency = 1
+fText.TextColor3 = Color3.fromRGB(220, 220, 220)
+fText.TextSize = 13
+fText.Font = Enum.Font.Gotham
+fText.Text = "ความเร็วบิน (Fly Speed):"
+fText.TextXAlignment = Enum.TextXAlignment.Left
+fText.Parent = MainTab
+
+local flySpeedBox = Instance.new("TextBox")
+flySpeedBox.Size = UDim2.new(1, -20, 0, 32)
+flySpeedBox.Position = UDim2.new(0, 10, 0, 162)
+flySpeedBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+flySpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+flySpeedBox.TextSize = 14
+flySpeedBox.Text = "50"
+flySpeedBox.Parent = MainTab
+
+local flyBtn = Instance.new("TextButton")
+flyBtn.Size = UDim2.new(1, -20, 0, 35)
+flyBtn.Position = UDim2.new(0, 10, 0, 205)
+flyBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+flyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyBtn.TextSize = 13
+flyBtn.Font = Enum.Font.GothamBold
+flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+flyBtn.Parent = MainTab
+
+local upBtn = Instance.new("TextButton")
+upBtn.Size = UDim2.new(0.48, 0, 0, 30)
+upBtn.Position = UDim2.new(0, 10, 0, 248)
+upBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 0)
+upBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+upBtn.TextSize = 12
+upBtn.Font = Enum.Font.GothamBold
+upBtn.Text = "▲ บินขึ้น"
+upBtn.Parent = MainTab
+
+local downBtn = Instance.new("TextButton")
+downBtn.Size = UDim2.new(0.48, 0, 0, 30)
+downBtn.Position = UDim2.new(0.52, 0, 0, 248)
+downBtn.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+downBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+downBtn.TextSize = 12
+downBtn.Font = Enum.Font.GothamBold
+downBtn.Text = "▼ บินลง"
+downBtn.Parent = MainTab
+
+local flying = false
+local goingUp = false
+local goingDown = false
+local flyConn
+local bv, bg
+
+upBtn.MouseButton1Down:Connect(function() goingUp = true end)
+upBtn.MouseButton1Up:Connect(function() goingUp = false end)
+downBtn.MouseButton1Down:Connect(function() goingDown = true end)
+downBtn.MouseButton1Up:Connect(function() goingDown = false end)
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	local hum, root = getChar()
+	
+	if flying then
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: ON)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+		
+		if root then
+			if bv then bv:Destroy() end
+			if bg then bg:Destroy() end
+			
+			bv = Instance.new("BodyVelocity")
+			bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+			bv.Velocity = Vector3.new(0, 0, 0)
+			bv.Parent = root
+			
+			bg = Instance.new("BodyGyro")
+			bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+			bg.CFrame = root.CFrame
+			bg.Parent = root
+		end
+		
+		if flyConn then flyConn:Disconnect() end
+		
+		flyConn = RunService.RenderStepped:Connect(function()
+			local h, r = getChar()
+			if not flying or not r or not bv or not bg then return end
+			
+			h.PlatformStand = true
+			local cam = workspace.CurrentCamera
+			local fSpeed = tonumber(flySpeedBox.Text) or 50
+			local moveDir = h.MoveDirection
+			
+			local velocity = Vector3.new(0, 0, 0)
+			if moveDir.Magnitude > 0 then
+				velocity = cam.CFrame:VectorToWorldSpace(Vector3.new(moveDir.X, 0, moveDir.Z)) * fSpeed
+			end
+			
+			if goingUp then
+				velocity = velocity + Vector3.new(0, fSpeed, 0)
+			elseif goingDown then
+				velocity = velocity + Vector3.new(0, -fSpeed, 0)
+			end
+			
+			bv.Velocity = velocity
+			bg.CFrame = cam.CFrame
+		end)
+	else
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+		
+		if flyConn then flyConn:Disconnect() end
+		if bv then bv:Destroy() end
+		if bg then bg:Destroy() end
+		
+		local h, _ = getChar()
+		if h then h.PlatformStand = false end
+	end
+end)
+
+-- หน้าต่างหมวดฟาร์ม (Game Tab)
+local infoLabel = Instance.new("TextLabel")
+infoLabel.Size = UDim2.new(1, -20, 0, 40)
+infoLabel.Position = UDim2.new(0, 10, 0, 15)
+infoLabel.BackgroundTransparency = 1
+infoLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+infoLabel.TextSize = 13
+infoLabel.Font = Enum.Font.Gotham
+infoLabel.Text = "ฟังก์ชันเสริมภายในเกม (สามารถเพิ่มปุ่มฟาร์มตรงนี้ได้)"
+infoLabel.TextWrapped = true
+infoLabel.TextXAlignment = Enum.TextXAlignment.Left
+infoLabel.Parent = GameTab
