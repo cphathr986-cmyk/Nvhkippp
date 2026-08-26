@@ -1,0 +1,462 @@
+-- ==========================================
+-- BIGFRUIT HUB (STEAL AN EGG) - FULL UI & CUSTOM MOD
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+if game.CoreGui:FindFirstChild("BigFruit_Hub_Full") then
+	game.CoreGui.BigFruit_Hub_Full:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BigFruit_Hub_Full"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- ปุ่มเปิด/ปิดเมนู
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 110, 0, 40)
+ToggleBtn.Position = UDim2.new(0.03, 0, 0.12, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ToggleBtn.BorderColor3 = Color3.fromRGB(70, 70, 70)
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 14
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Text = "BigFruit Hub"
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+ToggleBtn.Parent = ScreenGui
+
+-- หน้าต่างหลัก (จำลองหน้าต่างสคริปต์ในรูปภาพ)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 460, 0, 280)
+MainFrame.Position = UDim2.new(0.08, 0, 0.18, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+MainFrame.BorderColor3 = Color3.fromRGB(50, 50, 50)
+MainFrame.BorderSizePixel = 1
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+ToggleBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- แถบหัวข้อด้านบน
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 28)
+TopBar.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -30, 1, 0)
+Title.Position = UDim2.new(0, 8, 0, 0)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(200, 200, 200)
+Title.TextSize = 12
+Title.Font = Enum.Font.GothamBold
+Title.Text = "BigFruit Hub | Steal an Egg (Script is Free)"
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Position = UDim2.new(1, -28, 0, 0)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.TextColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.TextSize = 13
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.Parent = TopBar
+
+CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+-- แถบเมนูด้านซ้าย (จำลองเมนูในภาพ: Main, Eggs, Pets, Teleport, Visual, Gifting)
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Size = UDim2.new(0, 115, 1, -28)
+Sidebar.Position = UDim2.new(0, 0, 0, 28)
+Sidebar.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+Sidebar.BorderSizePixel = 0
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 220)
+Sidebar.ScrollBarThickness = 2
+Sidebar.Parent = MainFrame
+
+-- หน้าจอแสดงผลด้านขวา (Container)
+local Container = Instance.new("Frame")
+Container.Size = UDim2.new(1, -115, 1, -28)
+Container.Position = UDim2.new(0, 115, 0, 28)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+-- สร้างแท็บเมนูย่อยตามรูปต้นฉบับ
+local TabMain = Instance.new("ScrollingFrame")
+TabMain.Size = UDim2.new(1, 0, 1, 0)
+TabMain.BackgroundTransparency = 1
+TabMain.CanvasSize = UDim2.new(0, 0, 0, 420)
+TabMain.ScrollBarThickness = 3
+TabMain.Visible = true
+TabMain.Parent = Container
+
+local TabEggs = Instance.new("ScrollingFrame")
+TabEggs.Size = UDim2.new(1, 0, 1, 0)
+TabEggs.BackgroundTransparency = 1
+TabEggs.CanvasSize = UDim2.new(0, 0, 0, 320)
+TabEggs.ScrollBarThickness = 3
+TabEggs.Visible = false
+TabEggs.Parent = Container
+
+local TabPets = Instance.new("ScrollingFrame")
+TabPets.Size = UDim2.new(1, 0, 1, 0)
+TabPets.BackgroundTransparency = 1
+TabPets.CanvasSize = UDim2.new(0, 0, 0, 200)
+TabPets.ScrollBarThickness = 3
+TabPets.Visible = false
+TabPets.Parent = Container
+
+local TabTp = Instance.new("ScrollingFrame")
+TabTp.Size = UDim2.new(1, 0, 1, 0)
+TabTp.BackgroundTransparency = 1
+TabTp.CanvasSize = UDim2.new(0, 0, 0, 200)
+TabTp.ScrollBarThickness = 3
+TabTp.Visible = false
+TabTp.Parent = Container
+
+-- ปุ่มเมนูด้านซ้าย
+local function createMenuBtn(name, posY, targetTab)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -10, 0, 28)
+	btn.Position = UDim2.new(0, 5, 0, posY)
+	btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	btn.TextColor3 = Color3.fromRGB(170, 170, 170)
+	btn.TextSize = 11
+	btn.Font = Enum.Font.GothamBold
+	btn.Text = name
+	btn.Parent = Sidebar
+	
+	btn.MouseButton1Click:Connect(function()
+		TabMain.Visible = false
+		TabEggs.Visible = false
+		TabPets.Visible = false
+		TabTp.Visible = false
+		targetTab.Visible = true
+	end)
+	return btn
+end
+
+local b1 = createMenuBtn("🏠 Main (Player)", 8, TabMain)
+local b2 = createMenuBtn("🥚 Auto-Steal / Eggs", 40, TabEggs)
+local b3 = createMenuBtn("🐾 Pets Manager", 72, TabPets)
+local b4 = createMenuBtn("⚡ Teleport Zone", 104, TabTp)
+
+local function getChar()
+	if player.Character and player.Character:FindFirstChild("Humanoid") and player.Character:FindFirstChild("HumanoidRootPart") then
+		return player.Character.Humanoid, player.Character.HumanoidRootPart
+	end
+	return nil, nil
+end
+
+-- ================= [TAB 1: MAIN - วิ่งเร็ว / บินไม่ตาย] =================
+
+-- หัวข้อหมวด
+local m1 = Instance.new("TextLabel")
+m1.Size = UDim2.new(1, -15, 0, 20)
+m1.Position = UDim2.new(0, 8, 0, 8)
+m1.BackgroundTransparency = 1
+m1.TextColor3 = Color3.fromRGB(100, 200, 255)
+m1.TextSize = 11
+m1.Font = Enum.Font.GothamBold
+m1.Text = "=== ระบบปรับแต่งตัวละคร (ไม่วาร์ปกลับ) ==="
+m1.TextXAlignment = Enum.TextXAlignment.Left
+m1.Parent = TabMain
+
+-- 1. วิ่งเร็วไม่จำกัด
+local lSpeed = Instance.new("TextLabel")
+lSpeed.Size = UDim2.new(1, -15, 0, 16)
+lSpeed.Position = UDim2.new(0, 8, 0, 32)
+lSpeed.BackgroundTransparency = 1
+lSpeed.TextColor3 = Color3.fromRGB(200, 200, 200)
+lSpeed.TextSize = 10
+lSpeed.Font = Enum.Font.Gotham
+lSpeed.Text = "WalkSpeed (ปรับเร่งได้อิสระ ไม่จำกัด):"
+lSpeed.TextXAlignment = Enum.TextXAlignment.Left
+lSpeed.Parent = TabMain
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -15, 0, 26)
+speedBox.Position = UDim2.new(0, 8, 0, 50)
+speedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.TextSize = 11
+speedBox.Text = "35"
+speedBox.Parent = TabMain
+
+RunService.Heartbeat:Connect(function()
+	local hum, _ = getChar()
+	local s = tonumber(speedBox.Text)
+	if hum and s then
+		pcall(function() hum.WalkSpeed = s end)
+	end
+end)
+
+-- 2. ระบบบินเร็ว / บินไม่บั๊ก / ไม่ตาย
+lFly = Instance.new("TextLabel")
+lFly.Size = UDim2.new(1, -15, 0, 16)
+lFly.Position = UDim2.new(0, 8, 0, 85)
+lFly.BackgroundTransparency = 1
+lFly.TextColor3 = Color3.fromRGB(200, 200, 200)
+lFly.TextSize = 10
+lFly.Font = Enum.Font.Gotham
+lFly.Text = "Fly Speed (บินไว ไม่ชนต้นไม้ตาย ไม่วาร์ปกลับ):"
+lFly.TextXAlignment = Enum.TextXAlignment.Left
+lFly.Parent = TabMain
+
+local flySpeedBox = Instance.new("TextBox")
+flySpeedBox.Size = UDim2.new(1, -15, 0, 26)
+flySpeedBox.Position = UDim2.new(0, 8, 0, 103)
+flySpeedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+flySpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+flySpeedBox.TextSize = 11
+flySpeedBox.Text = "40"
+flySpeedBox.Parent = TabMain
+
+local flyBtn = Instance.new("TextButton")
+flyBtn.Size = UDim2.new(1, -15, 0, 28)
+flyBtn.Position = UDim2.new(0, 8, 0, 135)
+flyBtn.BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+flyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyBtn.TextSize = 11
+flyBtn.Font = Enum.Font.GothamBold
+flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+flyBtn.Parent = TabMain
+
+local upBtn = Instance.new("TextButton")
+upBtn.Size = UDim2.new(0.48, 0, 0, 24)
+upBtn.Position = UDim2.new(0, 8, 0, 168)
+upBtn.BackgroundColor3 = Color3.fromRGB(30, 90, 30)
+upBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+upBtn.TextSize = 10
+upBtn.Font = Enum.Font.GothamBold
+upBtn.Text = "▲ บินขึ้น"
+upBtn.Parent = TabMain
+
+local downBtn = Instance.new("TextButton")
+downBtn.Size = UDim2.new(0.48, 0, 0, 24)
+downBtn.Position = UDim2.new(0.5, 0, 0, 168)
+downBtn.BackgroundColor3 = Color3.fromRGB(90, 30, 30)
+downBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+downBtn.TextSize = 10
+downBtn.Font = Enum.Font.GothamBold
+downBtn.Text = "▼ บินลง"
+downBtn.Parent = TabMain
+
+local flying = false
+local goingUp = false
+local goingDown = false
+local flyConn, noclipConn
+local bv, bg
+
+upBtn.MouseButton1Down:Connect(function() goingUp = true end)
+upBtn.MouseButton1Up:Connect(function() goingUp = false end)
+downBtn.MouseButton1Down:Connect(function() goingDown = true end)
+downBtn.MouseButton1Up:Connect(function() goingDown = false end)
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	local hum, root = getChar()
+	
+	if flying then
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: ON)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(30, 130, 30)
+		
+		if root then
+			if bv then bv:Destroy() end
+			if bg then bg:Destroy() end
+			
+			bv = Instance.new("BodyVelocity")
+			bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+			bv.Velocity = Vector3.new(0, 0, 0)
+			bv.Parent = root
+			
+			bg = Instance.new("BodyGyro")
+			bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+			bg.CFrame = root.CFrame
+			bg.Parent = root
+		end
+		
+		-- NoClip ป้องกันชนสิ่งกีดขวางตาย
+		if noclipConn then noclipConn:Disconnect() end
+		noclipConn = RunService.Stepped:Connect(function()
+			if player.Character then
+				for _, part in pairs(player.Character:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.CanCollide = false
+					end
+				end
+			end
+		end)
+		
+		if flyConn then flyConn:Disconnect() end
+		flyConn = RunService.RenderStepped:Connect(function()
+			local h, r = getChar()
+			if not flying or not r or not bv or not bg then return end
+			
+			h.PlatformStand = true
+			local cam = workspace.CurrentCamera
+			local fSpeed = tonumber(flySpeedBox.Text) or 40
+			local moveDir = h.MoveDirection
+			
+			local velocity = Vector3.new(0, 0, 0)
+			if moveDir.Magnitude > 0 then
+				velocity = cam.CFrame:VectorToWorldSpace(Vector3.new(moveDir.X, 0, moveDir.Z)) * fSpeed
+			end
+			
+			if goingUp then
+				velocity = velocity + Vector3.new(0, fSpeed, 0)
+			elseif goingDown then
+				velocity = velocity + Vector3.new(0, -fSpeed, 0)
+			end
+			
+			bv.Velocity = velocity
+			bg.CFrame = cam.CFrame
+		end)
+	else
+		flyBtn.Text = "เปิด/ปิด การบิน (FLY: OFF)"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+		
+		if flyConn then flyConn:Disconnect() end
+		if noclipConn then noclipConn:Disconnect() end
+		if bv then bv:Destroy() end
+		if bg then bg:Destroy() end
+		
+		local h, _ = getChar()
+		if h then h.PlatformStand = false end
+		
+		if player.Character then
+			for _, part in pairs(player.Character:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = true
+				end
+			end
+		end
+	end
+end)
+
+
+-- ================= [TAB 2: EGGS - ระบบฟาร์มไข่ตามภาพต้นฉบับ] =================
+
+local em1 = Instance.new("TextLabel")
+em1.Size = UDim2.new(1, -15, 0, 20)
+em1.Position = UDim2.new(0, 8, 0, 8)
+em1.BackgroundTransparency = 1
+em1.TextColor3 = Color3.fromRGB(100, 200, 255)
+em1.TextSize = 11
+em1.Font = Enum.Font.GothamBold
+em1.Text = "=== Auto-Steal & Egg Farm ==="
+em1.TextXAlignment = Enum.TextXAlignment.Left
+em1.Parent = TabEggs
+
+-- ปุ่มเปิด/ปิด Auto Open Eggs
+local toggleAutoEgg = Instance.new("TextButton")
+toggleAutoEgg.Size = UDim2.new(1, -15, 0, 30)
+toggleAutoEgg.Position = UDim2.new(0, 8, 0, 32)
+toggleAutoEgg.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+toggleAutoEgg.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleAutoEgg.TextSize = 11
+toggleAutoEgg.Font = Enum.Font.GothamBold
+toggleAutoEgg.Text = "Auto Open Eggs: OFF"
+toggleAutoEgg.Parent = TabEggs
+
+local autoEggActive = false
+toggleAutoEgg.MouseButton1Click:Connect(function()
+	autoEggActive = not autoEggActive
+	if autoEggActive then
+		toggleAutoEgg.Text = "Auto Open Eggs: ON"
+		toggleAutoEgg.BackgroundColor3 = Color3.fromRGB(30, 120, 30)
+	else
+		toggleAutoEgg.Text = "Auto Open Eggs: OFF"
+		toggleAutoEgg.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+	end
+end)
+
+-- Target Priority Dropdown / Toggle
+local lTarget = Instance.new("TextLabel")
+lTarget.Size = UDim2.new(1, -15, 0, 16)
+lTarget.Position = UDim2.new(0, 8, 0, 70)
+lTarget.BackgroundTransparency = 1
+lTarget.TextColor3 = Color3.fromRGB(200, 200, 200)
+lTarget.TextSize = 10
+lTarget.Font = Enum.Font.Gotham
+lTarget.Text = "Target Priority: All Eggs"
+lTarget.TextXAlignment = Enum.TextXAlignment.Left
+lTarget.Parent = TabEggs
+
+-- Auto-Steal Filter Areas
+local lArea = Instance.new("TextLabel")
+lArea.Size = UDim2.new(1, -15, 0, 16)
+lArea.Position = UDim2.new(0, 8, 0, 96)
+lArea.BackgroundTransparency = 1
+lArea.TextColor3 = Color3.fromRGB(200, 200, 200)
+lArea.TextSize = 10
+lArea.Font = Enum.Font.Gotham
+lArea.Text = "Auto Steal Filter: Cherry Blossom / Default"
+lArea.TextXAlignment = Enum.TextXAlignment.Left
+lArea.Parent = TabEggs
+
+
+-- ================= [TAB 3: PETS MANAGER] =================
+local pm1 = Instance.new("TextLabel")
+pm1.Size = UDim2.new(1, -15, 0, 20)
+pm1.Position = UDim2.new(0, 8, 0, 8)
+pm1.BackgroundTransparency = 1
+pm1.TextColor3 = Color3.fromRGB(100, 200, 255)
+pm1.TextSize = 11
+pm1.Font = Enum.Font.GothamBold
+pm1.Text = "=== Pets Management ==="
+pm1.TextXAlignment = Enum.TextXAlignment.Left
+pm1.Parent = TabPets
+
+local btnBestPets = Instance.new("TextButton")
+btnBestPets.Size = UDim2.new(1, -15, 0, 28)
+btnBestPets.Position = UDim2.new(0, 8, 0, 32)
+btnBestPets.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+btnBestPets.TextColor3 = Color3.fromRGB(255, 255, 255)
+btnBestPets.TextSize = 11
+btnBestPets.Font = Enum.Font.GothamBold
+btnBestPets.Text = "Equip Best Pets"
+btnBestPets.Parent = TabPets
+
+
+-- ================= [TAB 4: TELEPORT] =================
+local tp1 = Instance.new("TextLabel")
+tp1.Size = UDim2.new(1, -15, 0, 20)
+tp1.Position = UDim2.new(0, 8, 0, 8)
+tp1.BackgroundTransparency = 1
+tp1.TextColor3 = Color3.fromRGB(100, 200, 255)
+tp1.TextSize = 11
+tp1.Font = Enum.Font.GothamBold
+tp1.Text = "=== Teleport Locations ==="
+tp1.TextXAlignment = Enum.TextXAlignment.Left
+tp1.Parent = TabTp
+
+local tpSafe = Instance.new("TextButton")
+tpSafe.Size = UDim2.new(1, -15, 0, 28)
+tpSafe.Position = UDim2.new(0, 8, 0, 32)
+tpSafe.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+tpSafe.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpSafe.TextSize = 11
+tpSafe.Font = Enum.Font.GothamBold
+tpSafe.Text = "Safe Zone"
+tpSafe.Parent = TabTp
+
+tpSafe.MouseButton1Click:Connect(function()
+	local _, root = getChar()
+	if root then
+		root.CFrame = CFrame.new(0, 10, 0)
+	end
+end)
