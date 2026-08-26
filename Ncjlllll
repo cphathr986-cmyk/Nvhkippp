@@ -1,0 +1,170 @@
+-- ==========================================
+-- ZXC SCRIPT - ALL IN ONE (WalkSpeed, Jump, Fly)
+-- ==========================================
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local rootPart = character:WaitForChild("HumanoidRootPart")
+
+player.CharacterAdded:Connect(function(char)
+	character = char
+	humanoid = char:WaitForChild("Humanoid")
+	rootPart = char:WaitForChild("HumanoidRootPart")
+end)
+
+-- สร้างหน้าต่าง GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ZXC"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 250, 0, 320)
+MainFrame.Position = UDim2.new(0.1, 0, 0.2, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(255, 0, 0)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+-- หัวข้อ ZXC
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 20
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "ZXC - Menu"
+Title.Parent = MainFrame
+
+-- 1. ช่องปรับความเร็ววิ่ง (WalkSpeed)
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(1, -20, 0, 20)
+speedLabel.Position = UDim2.new(0, 10, 0, 50)
+speedLabel.BackgroundTransparency = 1
+speedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.Text = "ความเร็วในการวิ่ง (WalkSpeed):"
+speedLabel.Parent = MainFrame
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -20, 0, 30)
+speedBox.Position = UDim2.new(0, 10, 0, 75)
+speedBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.TextSize = 16
+speedBox.Text = "16"
+speedBox.Parent = MainFrame
+
+speedBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		local num = tonumber(speedBox.Text)
+		if num then
+			humanoid.WalkSpeed = num
+		end
+	end
+end)
+
+-- 2. ช่องปรับความสูงกระโดด (JumpPower)
+local jumpLabel = Instance.new("TextLabel")
+jumpLabel.Size = UDim2.new(1, -20, 0, 20)
+jumpLabel.Position = UDim2.new(0, 10, 0, 115)
+jumpLabel.BackgroundTransparency = 1
+jumpLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+jumpLabel.TextXAlignment = Enum.TextXAlignment.Left
+jumpLabel.Text = "ความสูงในการกระโดด (Jump):"
+jumpLabel.Parent = MainFrame
+
+local jumpBox = Instance.new("TextBox")
+jumpBox.Size = UDim2.new(1, -20, 0, 30)
+jumpBox.Position = UDim2.new(0, 10, 0, 140)
+jumpBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+jumpBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+jumpBox.TextSize = 16
+jumpBox.Text = "50"
+jumpBox.Parent = MainFrame
+
+jumpBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		local num = tonumber(jumpBox.Text)
+		if num then
+			humanoid.UseJumpPower = true
+			humanoid.JumpPower = num
+		end
+	end
+end)
+
+-- 3. ช่องปรับความเร็วและปุ่มเปิด-ปิดบิน (Fly)
+local flyLabel = Instance.new("TextLabel")
+flyLabel.Size = UDim2.new(1, -20, 0, 20)
+flyLabel.Position = UDim2.new(0, 10, 0, 180)
+flyLabel.BackgroundTransparency = 1
+flyLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyLabel.TextXAlignment = Enum.TextXAlignment.Left
+flyLabel.Text = "ความเร็วในการบิน:"
+flyLabel.Parent = MainFrame
+
+local flySpeedBox = Instance.new("TextBox")
+flySpeedBox.Size = UDim2.new(1, -20, 0, 30)
+flySpeedBox.Position = UDim2.new(0, 10, 0, 205)
+flySpeedBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+flySpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+flySpeedBox.TextSize = 16
+flySpeedBox.Text = "50"
+flySpeedBox.Parent = MainFrame
+
+local flyButton = Instance.new("TextButton")
+flyButton.Size = UDim2.new(1, -20, 0, 40)
+flyButton.Position = UDim2.new(0, 10, 0, 250)
+flyButton.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+flyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyButton.TextSize = 18
+flyButton.Font = Enum.Font.SourceSansBold
+flyButton.Text = "เปิด/ปิด การบิน (Fly: OFF)"
+flyButton.Parent = MainFrame
+
+local flying = false
+local bv, bg
+
+flyButton.MouseButton1Click:Connect(function()
+	flying = not flying
+	if flying then
+		flyButton.Text = "เปิด/ปิด การบิน (Fly: ON)"
+		flyButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+		
+		bv = Instance.new("BodyVelocity")
+		bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+		bv.Velocity = Vector3.new(0, 0, 0)
+		bv.Parent = rootPart
+		
+		bg = Instance.new("BodyGyro")
+		bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+		bg.CFrame = rootPart.CFrame
+		bg.Parent = rootPart
+		
+		task.spawn(function()
+			while flying do
+				task.wait()
+				local cam = workspace.CurrentCamera
+				local fSpeed = tonumber(flySpeedBox.Text) or 50
+				local moveDir = Vector3.new(0,0,0)
+				
+				local uis = game:GetService("UserInputService")
+				if uis:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.CFrame.LookVector end
+				if uis:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.CFrame.LookVector end
+				if uis:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.CFrame.RightVector end
+				if uis:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + cam.CFrame.RightVector end
+				
+				bv.Velocity = moveDir * fSpeed
+				bg.CFrame = cam.CFrame
+			end
+		end)
+	else
+		flyButton.Text = "เปิด/ปิด การบิน (Fly: OFF)"
+		flyButton.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+		if bv then bv:Destroy() end
+		if bg then bg:Destroy() end
+	end
+end)
