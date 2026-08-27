@@ -1,0 +1,324 @@
+-- ==========================================
+-- BIGFRUIT HUB - FULL LEFT SIDEBAR & MENU COMPLETE
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+local player = Players.LocalPlayer
+
+if game.CoreGui:FindFirstChild("BigFruit_CompleteHub") then
+	game.CoreGui.BigFruit_CompleteHub:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BigFruit_CompleteHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- หน้าต่างหลัก
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 740, 0, 460)
+MainFrame.Position = UDim2.new(0.5, -370, 0.5, -230)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+MainFrame.BorderColor3 = Color3.fromRGB(45, 45, 45)
+MainFrame.BorderSizePixel = 1
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+-- แถบหัวข้อด้านบน (TopBar)
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 36)
+TopBar.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+-- ปุ่มเมนูย่อยซ้ายบน (Toggle, Lock, Jaโดย Zuwz)
+local TopLeftContainer = Instance.new("Frame")
+TopLeftContainer.Size = UDim2.new(0, 280, 1, 0)
+TopLeftContainer.Position = UDim2.new(0, 10, 0, 0)
+TopLeftContainer.BackgroundTransparency = 1
+TopLeftContainer.Parent = TopBar
+
+local function makeTopBtn(text, posX, width)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0, width, 0, 24)
+	b.Position = UDim2.new(0, posX, 0.5, -12)
+	b.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+	b.BorderSizePixel = 0
+	b.TextColor3 = Color3.fromRGB(200, 200, 200)
+	b.TextSize = 11
+	b.Font = Enum.Font.GothamMedium
+	b.Text = text
+	b.Parent = TopLeftContainer
+	return b
+end
+
+makeTopBtn("Toggle", 0, 55)
+makeTopBtn("Lock", 60, 45)
+makeTopBtn("Jaโดย Zuwz", 110, 85)
+
+-- หัวข้อ Main ตรงกลาง
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 100, 1, 0)
+Title.Position = UDim2.new(0.38, 0, 0, 0)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(240, 240, 240)
+Title.TextSize = 13
+Title.Font = Enum.Font.GothamBold
+Title.Text = "Main"
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+-- ปุ่มปิด/ย่อหน้าต่างขวาบน
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 36, 1, 0)
+CloseBtn.Position = UDim2.new(1, -36, 0, 0)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+CloseBtn.TextSize = 14
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "-"
+CloseBtn.Parent = TopBar
+
+CloseBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- แถบเมนูด้านซ้าย (Sidebar ถอดแบบทุกหัวข้อตามภาพเป๊ะๆ)
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Size = UDim2.new(0, 195, 1, -36)
+Sidebar.Position = UDim2.new(0, 0, 0, 36)
+Sidebar.BackgroundColor3 = Color3.fromRGB(21, 21, 21)
+Sidebar.BorderSizePixel = 0
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 520)
+Sidebar.ScrollBarThickness = 2
+Sidebar.Parent = MainFrame
+
+local function createSidebarItem(name, posY, active)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -10, 0, 34)
+	btn.Position = UDim2.new(0, 5, 0, posY)
+	btn.BackgroundColor3 = active and Color3.fromRGB(48, 28, 42) or Color3.fromRGB(21, 21, 21)
+	btn.BorderSizePixel = 0
+	btn.TextColor3 = active and Color3.fromRGB(255, 130, 160) or Color3.fromRGB(170, 170, 170)
+	btn.TextSize = 12
+	btn.Font = Enum.Font.GothamMedium
+	btn.Text = name
+	btn.TextXAlignment = Enum.TextXAlignment.Left
+	btn.Parent = Sidebar
+	
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 12)
+	pad.Parent = btn
+	return btn
+end
+
+-- สร้างเมนูด้านซ้ายทั้งหมดตามภาพ
+createSidebarItem("ⓘ Info", 5, false)
+createSidebarItem("🎯 หลัก", 42, false)
+createSidebarItem("🥚 Eggs", 79, true)  -- หน้าที่เปิดใช้งานอยู่
+createSidebarItem("🐾 Pets", 116, false)
+createSidebarItem("🛒 ร้านค้า", 153, false)
+createSidebarItem("👁 Visuals", 190, false)
+createSidebarItem("📊 ระบบลำดับความสำคัญ", 227, false)
+createSidebarItem("🔗 เว็บฮุก", 264, false)
+createSidebarItem("⚙️ ตั้งค่า", 301, false)
+
+-- พื้นที่เนื้อหาหลักฝั่งขวา
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -195, 1, -36)
+ContentArea.Position = UDim2.new(0, 195, 0, 36)
+ContentArea.BackgroundTransparency = 1
+ContentArea.Parent = MainFrame
+
+-- เมนูย่อยในหน้า Eggs
+local SubHeader = Instance.new("Frame")
+SubHeader.Size = UDim2.new(1, -15, 0, 32)
+SubHeader.Position = UDim2.new(0, 12, 0, 10)
+SubHeader.BackgroundTransparency = 1
+SubHeader.Parent = ContentArea
+
+local function makeSubTab(text, posX, active)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0, 75, 1, 0)
+	b.Position = UDim2.new(0, posX, 0, 0)
+	b.BackgroundColor3 = active and Color3.fromRGB(45, 28, 40) or Color3.fromRGB(30, 30, 30)
+	b.BorderSizePixel = 0
+	b.TextColor3 = active and Color3.fromRGB(255, 140, 170) or Color3.fromRGB(170, 170, 170)
+	b.TextSize = 11
+	b.Font = Enum.Font.GothamBold
+	b.Text = text
+	b.Parent = SubHeader
+	return b
+end
+
+makeSubTab("🥚 Eggs", 0, true)
+makeSubTab("🐾 Pets", 82, false)
+makeSubTab("🛒 ร้านค้า", 164, false)
+
+-- กล่องซ้าย: Rarest & Toggles
+local LeftBox = Instance.new("Frame")
+LeftBox.Size = UDim2.new(0, 260, 0, 360)
+LeftBox.Position = UDim2.new(0, 12, 0, 50)
+LeftBox.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+LeftBox.BorderSizePixel = 0
+LeftBox.Parent = ContentArea
+
+local rarestTitle = Instance.new("TextLabel")
+rarestTitle.Size = UDim2.new(1, -20, 0, 25)
+rarestTitle.Position = UDim2.new(0, 12, 0, 10)
+rarestTitle.BackgroundTransparency = 1
+rarestTitle.TextColor3 = Color3.fromRGB(220, 220, 220)
+rarestTitle.TextSize = 12
+rarestTitle.Font = Enum.Font.GothamBold
+rarestTitle.Text = "Rarest"
+rarestTitle.TextXAlignment = Enum.TextXAlignment.Left
+rarestTitle.Parent = LeftBox
+
+local function createToggle(text, posY, callback)
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -24, 0, 28)
+	lbl.Position = UDim2.new(0, 12, 0, posY)
+	lbl.BackgroundTransparency = 1
+	lbl.TextColor3 = Color3.fromRGB(210, 210, 210)
+	lbl.TextSize = 11
+	lbl.Font = Enum.Font.Gotham
+	lbl.Text = text
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = LeftBox
+	
+	local toggleBtn = Instance.new("TextButton")
+	toggleBtn.Size = UDim2.new(0, 42, 0, 20)
+	toggleBtn.Position = UDim2.new(1, -42, 0.5, -10)
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+	toggleBtn.Text = ""
+	toggleBtn.Parent = lbl
+	
+	local circle = Instance.new("Frame")
+	circle.Size = UDim2.new(0, 16, 0, 16)
+	circle.Position = UDim2.new(0, 2, 0.5, -8)
+	circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	circle.Parent = toggleBtn
+	
+	local state = false
+	toggleBtn.MouseButton1Click:Connect(function()
+		state = not state
+		toggleBtn.BackgroundColor3 = state and Color3.fromRGB(255, 100, 150) or Color3.fromRGB(55, 55, 55)
+		circle.Position = state and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
+		if callback then callback(state) end
+	end)
+end
+
+createToggle("ขโมยที่เลือกอัตโนมัติ", 40, function(v) print("Auto Steal Selected:", v) end)
+createToggle("ขโมยทั้งหมดอัตโนมัติ", 75, function(v) print("Auto Steal All:", v) end)
+
+local speedText = Instance.new("TextLabel")
+speedText.Size = UDim2.new(1, -24, 0, 20)
+speedText.Position = UDim2.new(0, 12, 0, 115)
+speedText.BackgroundTransparency = 1
+speedText.TextColor3 = Color3.fromRGB(190, 190, 190)
+speedText.TextSize = 11
+speedText.Font = Enum.Font.Gotham
+speedText.Text = "Steal Speed                     1000/1000"
+speedText.TextXAlignment = Enum.TextXAlignment.Left
+speedText.Parent = LeftBox
+
+local speedBar = Instance.new("Frame")
+speedBar.Size = UDim2.new(1, -24, 0, 8)
+speedBar.Position = UDim2.new(0, 12, 0, 140)
+speedBar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+speedBar.BorderSizePixel = 0
+speedBar.Parent = LeftBox
+
+local speedFill = Instance.new("Frame")
+speedFill.Size = UDim2.new(1, 0, 1, 0)
+speedFill.BackgroundColor3 = Color3.fromRGB(255, 120, 160)
+speedFill.BorderSizePixel = 0
+speedFill.Parent = speedBar
+
+createToggle("ขโมยไข่ใหญ่", 155, function(v) print("Steal Big Egg:", v) end)
+
+local sizeText = Instance.new("TextLabel")
+sizeText.Size = UDim2.new(1, -24, 0, 20)
+sizeText.Position = UDim2.new(0, 12, 0, 195)
+sizeText.BackgroundTransparency = 1
+sizeText.TextColor3 = Color3.fromRGB(190, 190, 190)
+sizeText.TextSize = 11
+sizeText.Font = Enum.Font.Gotham
+sizeText.Text = "Big Egg Minimum Size     50x/50x"
+sizeText.TextXAlignment = Enum.TextXAlignment.Left
+sizeText.Parent = LeftBox
+
+local sizeBar = Instance.new("Frame")
+sizeBar.Size = UDim2.new(1, -24, 0, 8)
+sizeBar.Position = UDim2.new(0, 12, 0, 220)
+sizeBar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+sizeBar.BorderSizePixel = 0
+sizeBar.Parent = LeftBox
+
+local sizeFill = Instance.new("Frame")
+sizeFill.Size = UDim2.new(1, 0, 1, 0)
+sizeFill.BackgroundColor3 = Color3.fromRGB(255, 120, 160)
+sizeFill.BorderSizePixel = 0
+sizeFill.Parent = sizeBar
+
+createToggle("Auto Drop Held Egg", 235, function(v) print("Auto Drop:", v) end)
+createToggle("กลับฐานอัตโนมัติ", 270, function(v) print("Auto Return Base:", v) end)
+
+-- กล่องขวาบน: ย้ายเซิร์ฟเวอร์
+local RightServerBox = Instance.new("Frame")
+RightServerBox.Size = UDim2.new(0, 245, 0, 110)
+RightServerBox.Position = UDim2.new(0, 282, 0, 50)
+RightServerBox.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+RightServerBox.BorderSizePixel = 0
+RightServerBox.Parent = ContentArea
+
+local serverBtn = Instance.new("TextButton")
+serverBtn.Size = UDim2.new(1, -20, 0, 40)
+serverBtn.Position = UDim2.new(0, 10, 0, 35)
+serverBtn.BackgroundColor3 = Color3.fromRGB(34, 34, 34)
+serverBtn.BorderSizePixel = 0
+serverBtn.TextColor3 = Color3.fromRGB(220, 220, 220)
+serverBtn.TextSize = 12
+serverBtn.Font = Enum.Font.GothamMedium
+serverBtn.Text = "   🗄️   ย้ายเซิร์ฟเวอร์"
+serverBtn.TextXAlignment = Enum.TextXAlignment.Left
+serverBtn.Parent = RightServerBox
+
+serverBtn.MouseButton1Click:Connect(function()
+	pcall(function()
+		TeleportService:Teleport(game.PlaceId, player)
+	end)
+end)
+
+-- กล่องขวาล่าง: Egg Handling
+local RightEggHandlingBox = Instance.new("Frame")
+RightEggHandlingBox.Size = UDim2.new(0, 245, 0, 100)
+RightEggHandlingBox.Position = UDim2.new(0, 282, 0, 170)
+RightEggHandlingBox.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+RightEggHandlingBox.BorderSizePixel = 0
+RightEggHandlingBox.Parent = ContentArea
+
+local handleTitle = Instance.new("TextLabel")
+handleTitle.Size = UDim2.new(1, -20, 0, 30)
+handleTitle.Position = UDim2.new(0, 10, 0, 10)
+handleTitle.BackgroundTransparency = 1
+handleTitle.TextColor3 = Color3.fromRGB(220, 220, 220)
+handleTitle.TextSize = 12
+handleTitle.Font = Enum.Font.GothamBold
+handleTitle.Text = "🔄 Egg Handling"
+handleTitle.TextXAlignment = Enum.TextXAlignment.Left
+handleTitle.Parent = RightEggHandlingBox
+
+local raritiesText = Instance.new("TextLabel")
+raritiesText.Size = UDim2.new(1, -20, 0, 20)
+raritiesText.Position = UDim2.new(0, 10, 0, 48)
+raritiesText.BackgroundTransparency = 1
+raritiesText.TextColor3 = Color3.fromRGB(150, 150, 150)
+raritiesText.TextSize = 11
+raritiesText.Font = Enum.Font.Gotham
+raritiesText.Text = "Rarities"
+raritiesText.TextXAlignment = Enum.TextXAlignment.Left
+raritiesText.Parent = RightEggHandlingBox
